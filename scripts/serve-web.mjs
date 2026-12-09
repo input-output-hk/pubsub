@@ -4,7 +4,7 @@
 // No dependencies: needs only Node 20+ (recursive fs.watch on Linux).
 // Listens on 127.0.0.1 only, so drafts are not exposed to the local network.
 //
-//   npm run slides          # opens the year-end draft deck
+//   npm run slides          # opens the year-end deck
 //   npm run web             # opens the site's home page
 //   PORT=9000 npm run web   # another port
 

@@ -98,7 +98,7 @@ Both meet the target, so the slide omits a pass/fail column. The M3 value is the
 
 ## 6 · What's open
 
-**Where review stands** (slide 18). Submitted 16 Sep, confirmed 29 Sep as CPS-0038 and CIP-0201 (Network category), reviews answered in two rounds of revisions, and merged at the 8 Dec CIP meeting: the CIP as Proposed, the CPS as Open. Next is Path to Active. The slide shows only the status, in three steps, all done: submitted and numbered; reviews answered in two rounds; and merged on 8 December. Background for questions: reviewers asked whether the problem is real given existing channels and on-chain data, how large the deposit must be (we stated the outlay, 4,000 simultaneous deposits to hold μ = 0.2 of 20,000), whether proof of work or reputation could complement the deposit, and whether this belongs in the node or in tooling, and how it compares with Nostr.
+**Where the CIP stands** (slide 18). Submitted 16 Sep, confirmed 29 Sep as CPS-0038 and CIP-0201 (Network category), reviews answered in two rounds of revisions, and merged at the 8 Dec CIP meeting: the CIP as Proposed, the CPS as Open. Next is Path to Active. The slide shows only the status, in three steps, all done: submitted and numbered; reviews answered in two rounds; and merged on 8 December. Background for questions: reviewers asked whether the problem is real given existing channels and on-chain data, how large the deposit must be (we stated the outlay, 4,000 simultaneous deposits to hold μ = 0.2 of 20,000), whether proof of work or reputation could complement the deposit, and whether this belongs in the node or in tooling, and how it compares with Nostr.
 
 **Gaps** (slide 19). The CIP states each of these itself, under Limits of this evidence or Path to Active. The slide shows them as short cards in four columns (shown, open evidence, open spec, open deployment), adds that the 20 % adversary is assumed rather than derived, and leaves correlated failure, the beacon and epoch details, the full profile parameters, the two interoperating implementations and the operator pilot out of the slide.
 
@@ -123,7 +123,7 @@ Lessons and open questions (slide 20).
 
 Comparing designs under the real rules (M3 led until the gate and cap were included) is covered on slide 16 and no longer listed here.
 
-**Summary** (slide 21): SecureCyclon does not give a uniform view under a silent adversary, in our tests; an on-chain registry with deposits replaces peer sampling; five designs, formalised and simulated with our reference implementation; M4 with a verifiable gate and symmetric links; CPS-0038 and CIP-0201 in review. It summarises only what we proposed; the open items stay on slide 19.
+**Summary** (slide 21): SecureCyclon does not give a uniform view under a silent adversary, in our tests; an on-chain registry with deposits replaces peer sampling; five designs, formalised and simulated with our reference implementation; M4 with a verifiable gate and symmetric links; CPS-0038 and CIP-0201 merged (8 Dec). It summarises only what we proposed; the open items stay on slide 19.
 
 ## Tools on the website worth showing
 
