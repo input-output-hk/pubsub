@@ -949,7 +949,7 @@
     </span>
     <a href="#activity">Activity</a>
     <a href="#materials">Materials</a>
-    <a href="https://github.com/input-output-hk/pubsub/blob/main/docs/cip/README.md" target="_blank" rel="noopener">CIP</a>
+    <a href="https://github.com/cardano-foundation/CIPs/tree/master/CIP-0201" target="_blank" rel="noopener">CIP-0201</a>
   </div>
   <div class="navbar-icons">
     <a class="nav-icon-btn" href="https://github.com/input-output-hk/pubsub" target="_blank" rel="noopener" aria-label="GitHub repository">
@@ -1206,39 +1206,41 @@
           <p>
             The team selected M4 within the evaluated family: one set of bidirectional
             links serves both publishing and relaying. The decision builds on the
-            <a href="https://github.com/input-output-hk/pubsub/blob/main/docs/cip/design-comparison.md" target="_blank" rel="noopener">measured trade-offs</a>
+            <a href="https://github.com/cardano-foundation/CIPs/blob/master/CIP-0201/design-comparison.md" target="_blank" rel="noopener">measured trade-offs</a>
             in traffic, logical links and resilience. M3 remains the documented bandwidth alternative.
           </p>
         </div>
         <div class="timeline-entry done">
           <div class="timeline-marker">Sep 2026</div>
-          <div class="timeline-tag">Phase 2 · <span class="status-done">Published</span></div>
-          <h3>CIP published</h3>
+          <div class="timeline-tag">Phase 2 · <span class="status-done">Submitted</span></div>
+          <h3>CPS and CIP submitted</h3>
           <p>
-            The <a href="https://github.com/input-output-hk/pubsub/blob/main/docs/cip/README.md" target="_blank" rel="noopener">Cardano Improvement Proposal</a>
-            is published in the project repository with its specification, supporting
-            evidence and design comparison. It sets out M4's eligibility and admission
-            rules, the limits of the evidence, and the requirements for activation.
+            The problem statement and the proposal were submitted to the Cardano CIPs
+            repository on 16 September and numbered by the editors on 29 September:
+            <a href="https://github.com/cardano-foundation/CIPs/tree/master/CPS-0038" target="_blank" rel="noopener">CPS-0038</a> states the problem and
+            <a href="https://github.com/cardano-foundation/CIPs/tree/master/CIP-0201" target="_blank" rel="noopener">CIP-0201</a> proposes the protocol,
+            with its specification, supporting evidence and design comparison.
           </p>
         </div>
-        <div class="timeline-entry active">
-          <div class="timeline-marker">Sep–Oct 2026</div>
-          <div class="timeline-tag">Phase 2 · <span class="status-active">In review</span></div>
+        <div class="timeline-entry done">
+          <div class="timeline-marker">Sep–Dec 2026</div>
+          <div class="timeline-tag">Phase 2 · <span class="status-done">Reviewed</span></div>
           <h3>CIP review</h3>
           <p>
-            Collect feedback from the team and ecosystem reviewers, check the specification
-            and supporting evidence, and resolve the open design questions. Publish revisions
-            as the review progresses through October.
+            The CIP editors and ecosystem reviewers reviewed both documents. Their feedback,
+            including a comparison with Nostr and the split between node and third-party
+            tooling, went into two rounds of revisions.
           </p>
         </div>
-        <div class="timeline-entry ahead">
-          <div class="timeline-marker">Oct–Nov 2026</div>
-          <div class="timeline-tag">Phase 2 · <span class="status-ahead">Target</span></div>
-          <h3>CIP approval</h3>
+        <div class="timeline-entry done">
+          <div class="timeline-marker">Dec 2026</div>
+          <div class="timeline-tag">Phase 2 · <span class="status-done">Merged</span></div>
+          <h3>CIP-0201 merged as Proposed</h3>
           <p>
-            Target approval of the proposal following review, with agreement on its
-            architecture, supporting evidence and remaining implementation work.
-            Review outcomes will determine the timing and priorities for the next stage.
+            Both documents were merged into the CIPs repository on 8 December:
+            CIP-0201 with status Proposed and CPS-0038 with status Open. Its
+            <a href="https://github.com/cardano-foundation/CIPs/blob/master/CIP-0201/README.md#acceptance-criteria" target="_blank" rel="noopener">acceptance criteria</a>
+            set out what the protocol needs to reach Active.
           </p>
         </div>
         <div class="timeline-entry ahead">
@@ -1249,7 +1251,7 @@
             Complete the gate, beacon, handshake, epoch and recovery rules, together with
             the on-chain schemas. Publish and validate the deployment profile, including
             small topics, rotation and real transport behaviour. The
-            <a href="https://github.com/input-output-hk/pubsub/blob/main/docs/cip/README.md#implementation-plan" target="_blank" rel="noopener">implementation plan</a>
+            <a href="https://github.com/cardano-foundation/CIPs/blob/master/CIP-0201/README.md#implementation-plan" target="_blank" rel="noopener">implementation plan</a>
             then calls for interoperating implementations and conformance tests before
             an operator pilot.
           </p>
@@ -1348,11 +1350,11 @@
           <span class="material-note">GitHub</span>
           <span class="material-arrow" aria-hidden="true">›</span>
         </a>
-        <a class="material-tile" href="https://github.com/input-output-hk/pubsub/blob/main/docs/cip/README.md" target="_blank" rel="noopener">
+        <a class="material-tile" href="https://github.com/cardano-foundation/CIPs/tree/master/CIP-0201" target="_blank" rel="noopener">
           <div class="material-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9 7h7"/><path d="M9 11h7"/></svg>
           </div>
-          <span class="material-name">Cardano Improvement Proposal</span>
+          <span class="material-name">CIP-0201</span>
           <p class="material-desc">The protocol specified, and the evidence behind it: what was measured, what the guarantees cost, and where they stop.</p>
           <span class="material-note">Read the CIP</span>
           <span class="material-arrow" aria-hidden="true">›</span>
@@ -1371,7 +1373,8 @@
         <a href="#research">Programme</a>
         <a href="experiments/">Dissemination models</a>
         <a href="slides/midyear-2026.html">Midyear presentation</a>
-        <a href="https://github.com/input-output-hk/pubsub/blob/main/docs/cip/README.md" target="_blank" rel="noopener">CIP</a>
+        <a href="https://github.com/cardano-foundation/CIPs/tree/master/CIP-0201" target="_blank" rel="noopener">CIP-0201</a>
+        <a href="https://github.com/cardano-foundation/CIPs/tree/master/CPS-0038" target="_blank" rel="noopener">CPS-0038</a>
       </div>
       <div class="footer-col">
         <div class="footer-col-title">Progress</div>

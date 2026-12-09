@@ -2,9 +2,9 @@
 
 Research and development of a publish/subscribe communication layer for the Cardano ecosystem: signed messages, on-chain publication permissions and deposit-backed node membership.
 
-The project is currently in **Phase 2 — empirically-driven architecture** ([#46](https://github.com/input-output-hk/pubsub/issues/46)). The [Cardano Improvement Proposal (CIP)](docs/cip/README.md) is available for review and selects **M4** within the evaluated [model family](formal_spec/hybrid_dissemination/models/README.md): bidirectional links with a verifiable eligibility rule and an admissions budget. It records the supporting evidence, its limits, and the protocol completion and validation work required for activation.
+The project is currently in **Phase 2 — empirically-driven architecture** ([#46](https://github.com/input-output-hk/pubsub/issues/46)). [CIP-0201](https://github.com/cardano-foundation/CIPs/tree/master/CIP-0201), the Cardano Improvement Proposal, was merged as Proposed on 8 December 2026, together with its problem statement [CPS-0038](https://github.com/cardano-foundation/CIPs/tree/master/CPS-0038). It selects **M4** within the evaluated [model family](formal_spec/hybrid_dissemination/models/README.md): bidirectional links with a verifiable eligibility rule and an admissions budget. It records the supporting evidence, its limits, and the protocol completion and validation work required for activation.
 
-Review is planned through **October 2026**, with **CIP approval targeted for October–November 2026**. See the [project timeline](https://pubsub.cardano-scaling.org/#research) for the milestones and subsequent implementation work.
+The next step is the protocol completion and validation work that its acceptance criteria require. See the [project timeline](https://pubsub.cardano-scaling.org/#research) for the milestones and subsequent implementation work.
 
 > **Important Disclaimer & Acceptance of Risk**
 >
@@ -25,7 +25,7 @@ Review is planned through **October 2026**, with **CIP approval targeted for Oct
 
 ## Following progress
 
-- **[CIP](docs/cip/README.md)** — selected design, supporting evidence and remaining implementation work.
+- **[CIP-0201](https://github.com/cardano-foundation/CIPs/tree/master/CIP-0201)** — selected design, supporting evidence and remaining implementation work.
 - **[Website](https://pubsub.cardano-scaling.org/)** — public overview, research tools and project timeline.
 - **[Logbook](logbook.md)** — decision-level progress notes.
 - **[Biweekly reports](biweekly-reports/)** — periodic summaries.
