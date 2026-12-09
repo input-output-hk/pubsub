@@ -1,6 +1,6 @@
 # Year-end 2026 storyline
 
-The narrative behind the [year-end deck](../web/slides/year-end-2026.draft.html), built from the [logbook](../logbook.md), the [biweekly reports](../biweekly-reports/), the [CPS](cps/README.md), the [CIP](cip/README.md), the March technical review, the AUEB gap analysis and the CIP repository pull requests ([CPS #1270](https://github.com/cardano-foundation/CIPs/pull/1270), [CIP #1271](https://github.com/cardano-foundation/CIPs/pull/1271)).
+The narrative behind the [year-end deck](../web/slides/year-end-2026.html), built from the [logbook](../logbook.md), the [biweekly reports](../biweekly-reports/), the [CPS](cps/README.md), the [CIP](cip/README.md), the March technical review, the AUEB gap analysis and the CIP repository pull requests ([CPS #1270](https://github.com/cardano-foundation/CIPs/pull/1270), [CIP #1271](https://github.com/cardano-foundation/CIPs/pull/1271)).
 
 ## The shape of the talk
 
@@ -31,7 +31,7 @@ CIP-0201 is a topic-based pub/sub layer anchored on Cardano, with four mechanism
 
 The guarantee, stated with its conditions (the slide opens with "Predicted:"): at 20,000 nodes with 20 % silent, at the reference configuration (k = 10, B = 500, C = 23), the models predict that some honest publisher fails to reach every honest subscriber in about 1 of 200,000 epochs (p_bad 5.1 × 10⁻⁶), redrawn every epoch. This is a prediction, not a measurement.
 
-Status: CPS-0038 and CIP-0201 were submitted on 16 Sep, confirmed by the editors on 29 Sep, and are in review. Merging as Proposed comes after we reply to the open review comments.
+Status: CPS-0038 and CIP-0201 were submitted on 16 Sep, confirmed by the editors on 29 Sep, and merged on 8 Dec, the CIP as Proposed and the CPS as Open.
 
 ## 3 · Replace the foundation
 
@@ -98,7 +98,7 @@ Both meet the target, so the slide omits a pass/fail column. The M3 value is the
 
 ## 6 · What's open
 
-**Where review stands** (slide 18). Submitted 16 Sep, confirmed 29 Sep as CPS-0038 and CIP-0201 (Network category), review open: we are responding to review feedback. Next comes a merge as Proposed, after we reply and the editors bring it back to the CIP meeting; then Path to Active. The slide shows only the status, in three steps: submitted and numbered; reviews answered, leaving time for more feedback to accumulate; and a merge as Proposed targeted by the end of the year. Background for questions: reviewers asked whether the problem is real given existing channels and on-chain data, how large the deposit must be (we stated the outlay, 4,000 simultaneous deposits to hold μ = 0.2 of 20,000), whether proof of work or reputation could complement the deposit, and whether this belongs in the node or in tooling, and how it compares with Nostr.
+**Where review stands** (slide 18). Submitted 16 Sep, confirmed 29 Sep as CPS-0038 and CIP-0201 (Network category), reviews answered in two rounds of revisions, and merged at the 8 Dec CIP meeting: the CIP as Proposed, the CPS as Open. Next is Path to Active. The slide shows only the status, in three steps, all done: submitted and numbered; reviews answered in two rounds; and merged on 8 December. Background for questions: reviewers asked whether the problem is real given existing channels and on-chain data, how large the deposit must be (we stated the outlay, 4,000 simultaneous deposits to hold μ = 0.2 of 20,000), whether proof of work or reputation could complement the deposit, and whether this belongs in the node or in tooling, and how it compares with Nostr.
 
 **Gaps** (slide 19). The CIP states each of these itself, under Limits of this evidence or Path to Active. The slide shows them as short cards in four columns (shown, open evidence, open spec, open deployment), adds that the 20 % adversary is assumed rather than derived, and leaves correlated failure, the beacon and epoch details, the full profile parameters, the two interoperating implementations and the operator pilot out of the slide.
 

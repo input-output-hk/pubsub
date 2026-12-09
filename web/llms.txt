@@ -18,6 +18,7 @@ they do not certify deployment profiles or application delivery deadlines.
 
 - [Overview](https://pubsub.cardano-scaling.org/): what the layer is, who it is for, and where the research stands.
 - [Dissemination models](https://pubsub.cardano-scaling.org/experiments/): the five candidate models, their construction and forwarding rules, and what separates them.
+- [Year-end presentation](https://pubsub.cardano-scaling.org/slides/year-end-2026.html): from the research we were given to an evidence-backed design, a reference implementation and CIP-0201, as of November 2026.
 - [Midyear presentation](https://pubsub.cardano-scaling.org/slides/midyear-2026.html): progress and direction as of July 2026.
 
 ## Repository
