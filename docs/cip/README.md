@@ -1,5 +1,5 @@
 ---
-CIP: "?"
+CIP: 201
 Title: Decentralised Pub/Sub Message Dissemination
 Category: Network
 Status: Proposed
@@ -11,10 +11,11 @@ Authors:
     - Dana Alibrandi <dalibrandi@gmail.com>
     - Mauro Jaskelioff <mauro.jaskelioff@iohk.io>
 Implementors: []
-Solution To:
-    - CPS-? | Trustworthy Off-chain Message Dissemination: ../cps/README.md
 Discussions:
-    - Original PR: https://github.com/cardano-foundation/CIPs/pull/?
+    - Original PR: https://github.com/cardano-foundation/CIPs/pull/1271
+    - CPS PR: https://github.com/cardano-foundation/CIPs/pull/1270
+Solution To:
+    - CPS-0038 | Trustworthy Off-chain Message Dissemination: https://github.com/cardano-foundation/CIPs/pull/1270
 Created: 2026-07-21
 License: CC-BY-4.0
 ---
@@ -23,92 +24,14 @@ License: CC-BY-4.0
 
 Cardano applications need to exchange trustworthy messages outside the ledger: emergency alerts to stake pool operators, pool announcements, governance updates and dApp notifications. Existing channels do not provide a common way to authenticate publishers against Cardano identities and resist targeted suppression.
 
-This proposal defines a topic-based publish/subscribe protocol that runs alongside Cardano. PubSub nodes register on chain and lock a refundable deposit. For each **dissemination epoch**, a protocol period distinct from a Cardano ledger epoch, public randomness determines which pairs of registered nodes may connect; each node privately selects peers from that eligible set. The resulting links carry signed messages in both directions. Every subscriber relays messages, while sequence numbers and temporary caches support gap detection and recovery. Message content stays off chain.
+This proposal defines a topic-based publish/subscribe protocol that runs alongside Cardano. A PubSub node is a separate process that reads registry state from the chain; it changes neither the Cardano node nor its protocols. PubSub nodes register on chain and lock a refundable deposit. For each **dissemination epoch**, a protocol period distinct from a Cardano ledger epoch, public randomness determines which pairs of registered nodes may connect; each node privately selects peers from that eligible set. The resulting links carry signed messages in both directions. Every subscriber relays messages, while sequence numbers and temporary caches support gap detection and recovery. Message content stays off chain.
 
 The selected design combines a verifiable eligibility rule with a per-node admission limit. Analysis and simulation support its cost and coverage estimates under stated assumptions about adversarial participation and independent downtime. Rotation gives isolated subscribers another opportunity to reconnect; it does not guarantee delivery within one epoch.
 
 The beacon, deployment parameters and several interoperability rules remain open. This draft specifies the architecture and selected dissemination design; the Rationale separates evidence from predictions, and Path to Active lists the work needed for deployment.
 
 <details>
-  <summary><h2>Table of contents</h2></summary>
-
-- [Abstract](#abstract)
-- [Motivation: Why is this CIP necessary?](#motivation-why-is-this-cip-necessary)
-- [Specification](#specification)
-  - [Overview](#overview)
-  - [Epochs](#epochs)
-  - [Topology derivation](#topology-derivation)
-    - [The registered peers on a topic](#the-registered-peers-on-a-topic)
-    - [The verifiable gate](#the-verifiable-gate)
-    - [The bucket count](#the-bucket-count)
-    - [Selection](#selection)
-    - [The relay link and the pick count](#the-relay-link-and-the-pick-count)
-    - [The serving cap](#the-serving-cap)
-    - [Small topics](#small-topics)
-  - [Link establishment](#link-establishment)
-  - [Messages](#messages)
-  - [Dissemination, recovery and retention](#dissemination-recovery-and-retention)
-  - [Services](#services)
-    - [Identity and keys](#identity-and-keys)
-    - [The node registry](#the-node-registry)
-    - [The topic registry](#the-topic-registry)
-      - [Topic identifier derivation](#topic-identifier-derivation)
-    - [The parameter output](#the-parameter-output)
-    - [The randomness beacon](#the-randomness-beacon)
-    - [Address resolution](#address-resolution)
-    - [Lifecycle and the registration cutoff](#lifecycle-and-the-registration-cutoff)
-  - [Parameters](#parameters)
-  - [Canonical encoding and domain separation](#canonical-encoding-and-domain-separation)
-  - [Versioning](#versioning)
-- [Rationale: How does this CIP achieve its goals?](#rationale-how-does-this-cip-achieve-its-goals)
-  - [The adversary this proposal defends against](#the-adversary-this-proposal-defends-against)
-  - [What the symmetric relay link gives](#what-the-symmetric-relay-link-gives)
-  - [How the evidence was obtained](#how-the-evidence-was-obtained)
-  - [Alternatives considered](#alternatives-considered)
-  - [Sizing the parameters](#sizing-the-parameters)
-    - [Choosing the admission parameters](#choosing-the-admission-parameters)
-    - [What can be turned, and what it costs](#what-can-be-turned-and-what-it-costs)
-  - [What a subscriber is guaranteed](#what-a-subscriber-is-guaranteed)
-    - [Two classes of fault, with different guarantees](#two-classes-of-fault-with-different-guarantees)
-    - [What the protocol guarantees instead](#what-the-protocol-guarantees-instead)
-    - [How long an epoch may be](#how-long-an-epoch-may-be)
-  - [Limits of this evidence](#limits-of-this-evidence)
-  - [Backward compatibility](#backward-compatibility)
-  - [Open Questions](#open-questions)
-    - [Responses to CPS questions](#responses-to-cps-questions)
-    - [Remaining design choices](#remaining-design-choices)
-      - [Deposit decay](#deposit-decay)
-      - [Authority over the parameter output](#authority-over-the-parameter-output)
-- [Path to Active](#path-to-active)
-  - [Acceptance Criteria](#acceptance-criteria)
-  - [Implementation Plan](#implementation-plan)
-- [References](#references)
-  - [Prior art](#prior-art)
-  - [External specifications this proposal builds on](#external-specifications-this-proposal-builds-on)
-  - [Related CIPs](#related-cips)
-  - [This proposal's own prior work](#this-proposals-own-prior-work)
-  - [This proposal's evidence](#this-proposals-evidence)
-  - [This proposal's reference implementation](#this-proposals-reference-implementation)
-  - [Companion tools](#companion-tools)
-  - [Open items tracked outside this document](#open-items-tracked-outside-this-document)
-  - [Method notes](#method-notes)
-- [Appendices](#appendices)
-  - [Terminology](#terminology)
-  - [Sizing derivations](#sizing-derivations)
-    - [The coverage law](#the-coverage-law)
-    - [Including admission refusals](#including-admission-refusals)
-    - [The three ceilings](#the-three-ceilings)
-    - [Admission parameter bands](#admission-parameter-bands)
-    - [Below the gate](#below-the-gate)
-    - [What remains to be measured](#what-remains-to-be-measured)
-  - [Registry schemas](#registry-schemas)
-- [Acknowledgements](#acknowledgements)
-- [Copyright](#copyright)
-
-</details>
-
-<details>
-  <summary><h2>Index of figures</h2></summary>
+  <summary><strong>Index of figures</strong></summary>
 
 - [Figure 1: The protocol at a glance](#figure-1)
 - [Figure 2: Deriving one node's links for one epoch](#figure-2)
@@ -121,7 +44,7 @@ The beacon, deployment parameters and several interoperability rules remain open
 </details>
 
 <details>
-  <summary><h2>Index of tables</h2></summary>
+  <summary><strong>Index of tables</strong></summary>
 
 - [Table 1: The services the protocol reads](#table-1)
 - [Table 2: Candidate bucket counts by topic population, for 10 picks, 20% adversarial nodes and a failure target of 10⁻⁴](#table-2)
@@ -142,7 +65,7 @@ The beacon, deployment parameters and several interoperability rules remain open
 
 ## Motivation: Why is this CIP necessary?
 
-The accompanying [CPS](../cps/README.md) describes the communication gap, its stakeholders and the outcomes a solution should provide. This proposal addresses it through authenticated publication, deposit-backed membership and verifiable limits on peer selection.
+The accompanying [CPS-0038](https://github.com/cardano-foundation/CIPs/tree/master/CPS-0038) describes the communication gap, its stakeholders and the outcomes a solution should provide. On-chain events, such as retirement certificates or governance actions, are already observable and are not the target; the gap is off-chain messages tied to a Cardano identity, such as incident alerts, advance notices and deadline reminders. This proposal addresses it through authenticated publication, deposit-backed membership and verifiable limits on peer selection.
 
 The principal evaluation scenario is emergency alerts to thousands of stake pool operators. The main comparisons use topics of 4,000 and 20,000 registered nodes. Wallet-mediated use cases may involve only tens of direct participants; the proposed small-topic rules still require validation at that scale.
 
@@ -497,7 +420,7 @@ The protocol reads the five services of [Table 1](#table-1). This section specif
 - **A node entry is written by the PubSub node operator:** the person or organisation responsible for registering and managing that node. The entry holds the node's identity key, its deposit, its endpoints, and the topics it takes part in.
 - **A topic entry is written by the topic's owner.** It holds what is the topic's own to declare: that it exists, which keys may publish on it, and how long messages are retained.
 
-Subscribing is a node's decision, so it sits on the node entry. Authorising a publisher is the owner's, so it sits on the topic entry. [Figure 4](#figure-4) puts the two in the order a PubSub node operator meets them.
+Subscribing is a node's decision, so it sits on the node entry. Authorising a publisher is the owner's, so it sits on the topic entry. [Figure 4](#figure-4) puts the two in the order a PubSub node operator meets them. Where endpoints are recorded in the registry, a joining node needs no seed list: its eligible peers follow from the snapshot and the epoch's randomness, and their endpoints from [address resolution](#address-resolution).
 
 <div align="center">
 <a name="figure-4" id="figure-4"></a>
@@ -822,7 +745,7 @@ Future changes to the gate construction, beacon source or per-topic policy must 
 
 ## Rationale: How does this CIP achieve its goals?
 
-The proposal responds to the six [CPS goals](../cps/README.md#goals), with the following scope and remaining work:
+The proposal responds to the six [CPS goals](https://github.com/cardano-foundation/CIPs/blob/master/CPS-0038/README.md#goals), with the following scope and remaining work:
 
 1. **Authenticity and integrity — mechanism specified.** [Messages](#messages) are signed by the publisher and checked against [topic authority](#the-topic-registry). This establishes control of an authorised key, not the identity of a named organisation. Applications still need a trusted association between that organisation, its topic and its keys; this draft does not specify a common mechanism for establishing that association.
 2. **Censorship resistance — conditional evidence.** The [coverage estimates](#how-the-evidence-was-obtained) concern reachability between participating honest nodes. They do not establish delivery to a wallet user beyond a receiving backend, or delivery within an emergency deadline. [Recovery and rotation](#what-the-protocol-guarantees-instead) provide further opportunities, subject to cache availability and independent draws.
@@ -841,7 +764,7 @@ Three things are outside this model, for different reasons.
 
 1. **Withholding selectively rather than entirely.** A stronger capability, but not against the metric measured here: an adversary that forwards nothing on every link it holds is already the worst case for those links. Selective withholding differs in being harder to notice, not in what it costs delivery, and detection is treated under [Two classes of fault](#two-classes-of-fault-with-different-guarantees).
 2. **Forwarding corrupted content.** Bounded by construction, since a recipient verifies before it forwards, records or caches, so altered content is rejected. An invalid signature does not identify who altered the message. Wasted bandwidth and verification work remain possible.
-3. **Resource exhaustion and denial of service.** Genuinely out of scope, as is an adversary that re-registers between epochs to re-target a chosen victim.
+3. **Resource exhaustion and denial of service.** Bounded where it runs through admission, out of scope elsewhere. The [gate](#the-verifiable-gate) limits which peers may request a link, and the [serving cap](#the-serving-cap) limits how many peer-initiated links a node accepts in an epoch, its budget sized against every declared adversarial identity dialling every eligible peer; what a flooder gains against that budget was measured rather than assumed.[^symgate] Outside that path this draft offers no defence and claims none: transport floods and amplification, verification work forced by content that fails its checks, and abuse of publication rate or payload size, whose limits [Acceptance Criteria](#acceptance-criteria) still lists as undefined. An adversary that re-registers between epochs to re-target a chosen victim is out of scope as well.
 
 The analysis also assumes the adversarial share is fixed before the topology is drawn and independent of it. An adversary that corrupts *chosen* nodes after the draw is stronger, and against it the cost of stranding a victim turns on that victim's own links rather than the network-wide fraction.
 
@@ -946,6 +869,18 @@ Downtime relates to the drop-out rate and the epoch length by [*p*](#param-p) = 
 
 In the downtime evaluation, 38 of 40 predictions fall within their measurement's 95 % interval. This supports treating independent downtime as a shift in the adversarial fraction at the tested settings.[^churn] Proposed operating points fail too rarely for these sample sizes to resolve their probabilities directly. The quoted tail probabilities and downtime budgets are predictions; [Limits of this evidence](#limits-of-this-evidence) states the extrapolation and model error. Detailed methods and comparisons are in the [companion](design-comparison.md#agreement-between-analysis-and-simulation).
 
+### Independence from the Cardano node
+
+A PubSub node is a separate process: it uses no node-to-node mini-protocol and needs no node change, so its traffic is isolated from consensus traffic, and a fault there does not by itself break established links. It reads its registries and the parameter output from the chain, and deliberately so: the deposit makes identities costly, and the ledger is where that cost is enforced. Within an epoch, established links forward from the snapshot already read; fresh chain data is still needed for publisher revocations and endpoint changes, which are read at the chain tip, and to derive the next epoch's topology. Under the current rules links end with their epoch; what may continue from existing state when the chain is unavailable is not yet specified ([Open Questions](#responses-to-cps-questions), Dependency failures).
+
+An ada deposit makes the cost of an identity follow the ada price, which a deployment profile must account for. Rewards in ada would encourage registering identities and, since non-delivery is not attributable, could depend on relaying only with an additional mechanism for verifiable participation evidence ([Open Questions](#responses-to-cps-questions), item 6); this draft specifies none.
+
+**Why a standard rather than tooling.** Implementations are ordinary tooling, but independent ones must agree on registry schemas, gate, handshake and message encoding to derive the same eligible links and verify each other's messages. That agreement is what this proposal sets out to standardise; the parts not yet fixed are listed under [Acceptance Criteria](#acceptance-criteria).
+
+### Publishing rights, relaying and spam
+
+A topic's [publication policy](#the-topic-registry) sets who may publish: any registered node on an open topic, only the listed keys on a restricted one. Every node checks authorisation before recording or forwarding ([Messages](#messages)), so unauthorised messages stop at the first honest hop. Every subscriber relays on its topics, without payment in this draft. The deposit, [gate](#the-verifiable-gate) and [serving cap](#the-serving-cap) bound what a flood of link requests can gain in admitted links; they do not bound the requests themselves. Publication-rate and payload-size limits are not yet defined, so an authorised publisher (on an open topic, any registered node) can flood a topic it may publish on; defining them is an [acceptance item](#acceptance-criteria). Proof of work is one candidate rate limiter; none is selected.
+
 ### Alternatives considered
 
 The five evaluated designs differ in which endpoint selects a link and which messages it carries.
@@ -985,7 +920,18 @@ At the expected eligible reach of the M4 reference configuration, the evaluated 
 
 This supports selecting M4 within the evaluated family and assumptions. It does not establish superiority over all gossip protocols or deployments. The [companion](design-comparison.md#the-two-candidates-under-the-admission-rules) preserves the alternative mechanisms, parameter searches and full cost comparison.
 
-**Related work.** The project previously evaluated hardened peer sampling and found targeted withholding attacks in its SecureCyclon analysis.[^peersampler] That motivates replacing peer-discovered membership here. GossipSub can use other discovery and admission arrangements; the concern is freely inflated membership, not a requirement inherent to GossipSub. CIP-0137 also proposes topic-based diffusion in the Cardano ecosystem. Its relationship to this proposal remains an explicit acceptance item.
+**Related work.** The project previously evaluated hardened peer sampling and found targeted withholding attacks in its SecureCyclon analysis.[^peersampler] That motivates replacing peer-discovered membership here. GossipSub can use other discovery and admission arrangements; the concern is freely inflated membership, not a requirement inherent to GossipSub. CIP-0137 diffuses messages over new Cardano network-layer mini-protocols, signed with stake pool KES keys under their operational certificates, so its publishers are stake pools and its peers come from the Cardano network stack's peer selection. This proposal is a separate overlay with deposit-backed membership and publishers beyond stake pools. The two overlap for stake pool operators and differ in where identity and topology come from. Nothing prevents them running side by side; whether they are alternatives or should interoperate remains an [acceptance item](#acceptance-criteria), to be settled with CIP-0137's authors.
+
+**Nostr.** Measured against the six CPS goals, Nostr[^nostr] meets goals 1, 5 and 6, meets goal 4 for publishers and readers by moving cost and spam control to relay operators, and does not meet goals 2 and 3:
+
+1. **Authenticity and integrity — met.** Every event is signed end to end (Schnorr over secp256k1), so relays are not trusted for content. Binding keys to Cardano identities would need a separate attestation, as associating a topic with a named organisation does here.
+2. **Censorship resistance — not met.** A reader obtains an event only from a relay that holds it and serves it. Any relay may drop or refuse to serve an event, and the base event format has no sequence number or parent hash, so later events do not reveal a withheld one. No suppression probability can be stated.
+3. **Resistance to targeted peer selection — not met.** Isolating a reader means controlling or disabling the relays the author publishes to and the reader queries (NIP-65 suggests listing two to four), at a cost the protocol does not bound. Relays do not forward to each other in the base protocol.
+4. **Practical per-node cost — met for publishers and readers,** who lock no deposit and relay nothing. The price is that keys are free: nothing bounds identities, so spam and flooding are each relay operator's problem, handled by per-relay policy such as proof of work, payment or allow-lists.
+5. **Openness to application payloads — met.** Event kinds and tags carry arbitrary content.
+6. **Application-level addressing — met.** Tags can name recipient keys.
+
+Nostr is therefore a suitable candidate where omission only costs liveness, as in CIP-0198's Nostr binding, and as an onward channel from a PubSub node to end users. It is a weaker fit for incident alerts and deadline-driven notices, because goals 2 and 3 cannot be stated for it. This proposal aims at those two goals: every subscriber relays, membership is deposit-backed, and public randomness fixes which pairs may link. Its evidence for them is conditional, as the list at the head of this Rationale states.
 
 ### Sizing the parameters
 
@@ -1016,7 +962,7 @@ The cap bounds incoming admissions while leaving a node's own selections outside
 
 **Gate and cap.** A narrower eligible pool raises the price of targeted contact but can hurt coverage. A tighter cap reduces admissions but can crowd out honest peers. Neither substitutes for choosing enough peers.
 
-**Membership assumptions.** Every probability depends strongly on the adversarial share. Registration cost is intended to constrain that share, but the draft does not yet establish an economic relationship between the deposit and the assumed *μ*.
+**Membership assumptions.** Every probability depends strongly on the adversarial share. Registration cost is intended to constrain that share, but the draft does not yet establish an economic relationship between the deposit and the assumed *μ*. What follows from the definitions alone is the outlay: *μ* is a share of registered identities, so holding it on a topic of *N*<sub>T</sub> members means standing ⌈*μN*<sub>T</sub>⌉ entries at once, each locking its own deposit, and at the reference population of 20,000 members and *μ* = 0.2 that is 4,000 simultaneous deposits, each released only once the [claim rule](#deposit-claim) is satisfied. Reaching a chosen victim costs more than reaching the network: an identity is eligible for that victim with probability 1/*B*, so about *B* deposits buy one eligible hostile identity, as [the verifiable gate](#the-verifiable-gate) sets out. What remains open is the inverse, the deposit at which a given *μ* becomes implausible, since that needs an assumed attacker budget and a view on the cost of locked ada, which a deployment profile states rather than the protocol.
 
 ### What a subscriber is guaranteed
 
@@ -1103,7 +1049,7 @@ The laws are trusted across that span because the dominant failure there is a si
 
 **Rotation is argued, not measured.** The instrument never advances the epoch: a run holds the topology derived at its genesis randomness from the first message to the last. Every figure describing a *sequence* of epochs is therefore arithmetic rather than observation: [Table 11](#table-11)'s second row is its first row squared, and the independence that licenses the squaring is a property the [beacon requirements](#the-randomness-beacon) are chosen to secure and that no measurement here exercises.
 
-**The main operating-point comparisons use thousands of participants; some use cases involve tens.** The main comparisons run at *N* = 4,000 and *N* = 20,000, and auxiliary finite-size work also uses 1,000 and 2,000. Three of the four scenarios in the [CPS](../cps/README.md) reach their audience through wallet backends and may put tens of nodes directly on a topic. There is reason to expect the design differs there in kind rather than degree: the coverage laws are asymptotic in *N*, the gate cannot divide a population finer than the population itself, and the connection advantage separating the two candidates weakens as topics shrink ([What the symmetric relay link gives](#what-the-symmetric-relay-link-gives)). A topic of fifty is outside this analysis rather than a small instance of it.
+**The main operating-point comparisons use thousands of participants; some use cases involve tens.** The main comparisons run at *N* = 4,000 and *N* = 20,000, and auxiliary finite-size work also uses 1,000 and 2,000. Three of the four scenarios in the [CPS](https://github.com/cardano-foundation/CIPs/tree/master/CPS-0038) reach their audience through wallet backends and may put tens of nodes directly on a topic. There is reason to expect the design differs there in kind rather than degree: the coverage laws are asymptotic in *N*, the gate cannot divide a population finer than the population itself, and the connection advantage separating the two candidates weakens as topics shrink ([What the symmetric relay link gives](#what-the-symmetric-relay-link-gives)). A topic of fifty is outside this analysis rather than a small instance of it.
 
 **Correlated failure is out of scope.** Downtime is modelled as independent across nodes and epochs; region outages and upgrade waves violate both, in the direction that weakens the guarantee, and are not quantified here.
 
@@ -1119,7 +1065,7 @@ This proposal adds an optional off-chain layer and new script outputs without ch
 
 #### Responses to CPS questions
 
-These answers follow the order of the [CPS Open Questions](../cps/README.md#open-questions). Each states what this draft establishes and what still needs evidence or a deployment decision.
+These answers follow the order of the [CPS Open Questions](https://github.com/cardano-foundation/CIPs/blob/master/CPS-0038/README.md#open-questions). Each states what this draft establishes and what still needs evidence or a deployment decision.
 
 1. **Adversarial participation.** The comparisons assume an adversarial fraction and explore sensitivity to it; they do not derive it from registration cost. A deployment needs to justify both its fraction and coordinated identity budget, including concentration and identity reuse. See [Limits of this evidence](#limits-of-this-evidence).
 2. **Delivery targets.** The reference target is 10⁻⁴ bad topologies per epoch, not a measured application deadline. [Subscriber guarantees](#what-a-subscriber-is-guaranteed) distinguish individual and network-wide risk. Required deadlines, retention and detection policy remain to be agreed for each scenario.
@@ -1127,7 +1073,8 @@ These answers follow the order of the [CPS Open Questions](../cps/README.md#open
 4. **Topic populations.** The main comparisons use 4,000 and 20,000 nodes; the CPS's wallet-mediated scenarios may involve tens. Actual memberships and overlap between topics need validation with the intended participants before those comparisons can size a deployment.
 5. **Small topics.** [Small-topic rules](#small-topics) reduce or disable the gate, but evidence does not yet establish their coverage at tens of participants. The [measurement programme](#what-remains-to-be-measured) is needed to decide whether the same mechanism suffices.
 6. **Participation costs and incentives.** The [node registry](#the-node-registry) specifies a refundable deposit and withdrawal delay, but not their final values. Non-delivery is not attributable under this protocol. Rewards or [deposit decay](#deposit-decay) conditioned on proven service would require an additional verifiable-evidence mechanism; identity anchoring and identities per anchor also remain open.
-7. **Dependency failures.** [Service interfaces](#services) allow alternative providers to be assessed, but define no automatic failover. An external beacon alone does not replace membership, revocation or parameter reads. Nodes cannot participate without the required parameter output; behaviour through a halt or fork, including what can continue from existing state, still needs specification and analysis.
+7. **Per-action costs and reputation.** Neither is used in this draft. The deposit prices holding an identity, not individual actions. Proof of work is one candidate for the publication-rate limits still to be defined ([Publishing rights, relaying and spam](#publishing-rights-relaying-and-spam)); none is selected. Local reputation cannot rest on non-delivery, which is not attributable (item 6).
+8. **Dependency failures.** [Service interfaces](#services) allow alternative providers to be assessed, but define no automatic failover. An external beacon alone does not replace membership, revocation or parameter reads. Nodes cannot participate without the required parameter output; behaviour through a halt or fork, including what can continue from existing state, still needs specification and analysis.
 
 #### Remaining design choices
 
@@ -1165,6 +1112,7 @@ This draft is not yet implementation-ready. Activation requires observable deliv
 - [ ] Specify how duplicate, equivocation and gap-tracking metadata persists or expires after message bodies are evicted, including behaviour after restart.
 - [ ] Specify recovery after topic termination: how former peers are contacted and how message acceptance, including revocation checks, uses registry state after the topic's entry is removed.
 - [ ] Resolve the on-chain rules and schemas, including validators for the topic-creation rule, registration authorisation and uniqueness, publisher authorisation, credential encodings and deployment parameter authority.
+- [ ] Define publication-rate and payload-size limits: where each is set (protocol, deployment profile or topic entry) and how every node enforces it on the messages it receives. State the resource-exhaustion threats outside admission (transport floods, amplification, verification work forced by invalid content) and the defences or budgets a deployment relies on. Show whether either changes the serving-cap sizing or the coverage estimates.
 - [ ] Publish a deployment profile stating adversarial participation, identity cost, failure target, expected downtime, epoch length, retention and resource limits. Reconcile its bucket table, pick count and cap with the coverage estimate, with a stated allowance for model error and a justified treatment of downtime under flooding.
 - [ ] State how applications establish the intended publisher's topic and key, and where delivery responsibility ends. Validate the intended topic populations and workloads, including verification, recovery and cache costs. Explain how PubSub node operators cover those costs and sustain participation.
 - [ ] Specify behaviour during a chain halt, fork or unavailable service, including which operations may continue from existing state and which guarantees are suspended.
@@ -1203,6 +1151,9 @@ evidence and tooling live.
   this proposal replaces.
 - Lewis-Pye, Neu, Roughgarden and Zanolini. *Accountable Liveness.* IACR ePrint 2025/693.
   <https://eprint.iacr.org/2025/693>
+- Nostr NIP-01 (basic protocol) and NIP-65 (relay list metadata).
+  <https://github.com/nostr-protocol/nips/blob/master/01.md>,
+  <https://github.com/nostr-protocol/nips/blob/master/65.md>
 
 ### External specifications this proposal builds on
 
@@ -1225,19 +1176,20 @@ evidence and tooling live.
   stake pool operators authenticated by their operational certificates, so its Sybil resistance
   comes from active stake; its overlay is built by the existing connection-churn machinery. It
   states no delivery guarantee and no resistance to targeted censorship, which is the gap the
-  [CPS](../cps/README.md) is about. The two proposals overlap in purpose and differ in where
+  [CPS](https://github.com/cardano-foundation/CIPs/tree/master/CPS-0038) is about. The two proposals overlap in purpose and differ in where
   identity and topology come from; a full relationship statement is
   [outstanding work](#acceptance-criteria).
+- CIP-0198 (candidate), *Nested Transactions - Service Layer*. <https://github.com/cardano-foundation/CIPs/pull/1257> — uses Nostr as a transport binding for sub-transaction offers.
 - CIP-0019 — Cardano addresses, whose credential form the registry datums reuse.
-- The problem statement this proposal answers: [CPS](../cps/README.md), in this repository.
+- The problem statement this proposal answers: [CPS-0038](https://github.com/cardano-foundation/CIPs/tree/master/CPS-0038).
 
 ### This proposal's own prior work
 
 - *PubSub Technical Report 1: Three-Layer Stack Findings and a Path Forward* — the evaluation of
   the inherited three-layer design this proposal replaces:
-  <https://github.com/input-output-hk/pubsub/blob/main/docs/technical-report-1.md>
+  <https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/docs/technical-report-1.md>
 - The architecture building blocks and the staged design synthesis behind the current shape:
-  <https://github.com/input-output-hk/pubsub/tree/main/docs>
+  <https://github.com/input-output-hk/pubsub/tree/5d6391813904159a04908dbdd20b03d1a56f85d1/docs>
 
 ### This proposal's evidence
 
@@ -1245,17 +1197,17 @@ Every measurement is identified by a tool commit, a sweep configuration and a ma
 
 - The five dissemination designs compared, with every figure and table the Rationale summarises: [`design-comparison.md`](design-comparison.md), beside this document.
 - Experiment write-ups, including the statistical conventions:
-  <https://github.com/input-output-hk/pubsub/tree/main/pubsub-node/docs/experiments>
+  <https://github.com/input-output-hk/pubsub/tree/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/docs/experiments>
 - The per-configuration record the figures are generated from:
-  <https://github.com/input-output-hk/pubsub/blob/main/pubsub-node/docs/experiments/cells.json>
+  <https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/docs/experiments/cells.json>
 - Sweep configurations:
-  <https://github.com/input-output-hk/pubsub/tree/main/pubsub-node/configs/experiments>
+  <https://github.com/input-output-hk/pubsub/tree/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/configs/experiments>
 - The formal analysis, including the cost of an adaptive eclipse:
-  <https://github.com/input-output-hk/pubsub/blob/main/formal_spec/hybrid_dissemination/models/m4/properties/adaptive_eclipse_cost.md>
+  <https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/formal_spec/hybrid_dissemination/models/m4/properties/adaptive_eclipse_cost.md>
 - The peer-sampling survey, and the analysis of SecureCyclon under a silent adversary that
   motivated deriving the topology rather than sampling peers:
-  <https://github.com/input-output-hk/pubsub/blob/main/formal_spec/related_work/related_peersampling.md>
-  and <https://github.com/input-output-hk/pubsub/blob/main/formal_spec/peer_sampling/secure_cyclon/REPORT.md>
+  <https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/formal_spec/related_work/related_peersampling.md>
+  and <https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/formal_spec/peer_sampling/secure_cyclon/REPORT.md>
 
 ### This proposal's reference implementation
 
@@ -1267,7 +1219,7 @@ what a node derives, and what then travels over the links it holds. The first ba
 signing is a mock scheme and both registries are held in memory, so the node decides the
 protocol's rules and not the byte strings this document fixes. The correspondence, rule by rule
 and pinned to one commit, is kept with the node:
-[reference-node correspondence](../../pubsub-node/docs/cip-correspondence.md).
+[reference-node correspondence](https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/docs/cip-correspondence.md).
 
 - The node, at the commit this document cites:
   <https://github.com/input-output-hk/pubsub/tree/fe75f49338487377fcf54180988f498c87770df9/pubsub-node>
@@ -1291,49 +1243,49 @@ These evaluate the rules this document states, at points other than the ones it 
 
 - The randomness beacon source: <https://github.com/input-output-hk/pubsub/issues/22>
 
-### Method notes
-
 [^bech32]: Bech32 address format, BIP-0173, as used across Cardano for human-facing identifiers. <https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki>. Used here for display only; every preimage in this proposal consumes raw key bytes.
 
 [^ed25519]: Edwards-Curve Digital Signature Algorithm (EdDSA), RFC 8032, of which Ed25519 is the instantiation used here. <https://www.rfc-editor.org/rfc/rfc8032>. It specifies the Ed25519 scheme used by this proposal.
 
-[^peersampler]: Antonov and Voulgaris, *SecureCyclon: Dependable Peer Sampling*, ICDCS 2023, the hardened peer sampler this project started from, analysed under a silent adversary in <https://github.com/input-output-hk/pubsub/blob/main/formal_spec/peer_sampling/secure_cyclon/REPORT.md>; the survey it was chosen from is <https://github.com/input-output-hk/pubsub/blob/main/formal_spec/related_work/related_peersampling.md>.
+[^peersampler]: Antonov and Voulgaris, *SecureCyclon: Dependable Peer Sampling*, ICDCS 2023, the hardened peer sampler this project started from, analysed under a silent adversary in <https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/formal_spec/peer_sampling/secure_cyclon/REPORT.md>; the survey it was chosen from is <https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/formal_spec/related_work/related_peersampling.md>.
 
-[^symgate]: The admission parameters under symmetric links, experiments E18 and E19 at N = 4,000. E18 prices what the gate costs in coverage once links are symmetric; E19 prices what it buys against a Sybil flooder that dials every honest node the gate admits, over a grid of bucket count, admissions budget and attacker fraction, with 400 runs per cell and the tail arms at 8,000. Every cell's predictions were committed before it ran and the refuted ones are kept as corrections rather than rewritten. The cap semantics are fixed in [ADR 0042](https://github.com/input-output-hk/pubsub/blob/main/pubsub-node/docs/decisions/0042-symmetric-acceptance-cap-semantics.md) and the comparison against the direction-dependent gate in [ADR 0043](https://github.com/input-output-hk/pubsub/blob/main/pubsub-node/docs/decisions/0043-ordered-symmetric-comparison-predicate.md). Method and full grids: [`docs/experiments/gated-symmetric.md`](https://github.com/input-output-hk/pubsub/blob/main/pubsub-node/docs/experiments/gated-symmetric.md) and [`docs/experiments/symmetric-flooding.md`](https://github.com/input-output-hk/pubsub/blob/main/pubsub-node/docs/experiments/symmetric-flooding.md).
+[^symgate]: The admission parameters under symmetric links, experiments E18 and E19 at N = 4,000. E18 prices what the gate costs in coverage once links are symmetric; E19 prices what it buys against a Sybil flooder that dials every honest node the gate admits, over a grid of bucket count, admissions budget and attacker fraction, with 400 runs per cell and the tail arms at 8,000. Every cell's predictions were committed before it ran and the refuted ones are kept as corrections rather than rewritten. The cap semantics are fixed in [ADR 0042](https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/docs/decisions/0042-symmetric-acceptance-cap-semantics.md) and the comparison against the direction-dependent gate in [ADR 0043](https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/docs/decisions/0043-ordered-symmetric-comparison-predicate.md). Method and full grids: [`docs/experiments/gated-symmetric.md`](https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/docs/experiments/gated-symmetric.md) and [`docs/experiments/symmetric-flooding.md`](https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/docs/experiments/symmetric-flooding.md).
+
+[^nostr]: NIP-01 specifies events, signatures and client-relay messages; NIP-65 specifies relay lists, recommending two to four relays. Per-relay admission policies are separate: proof of work is NIP-13 and client authentication NIP-42. <https://github.com/nostr-protocol/nips/blob/master/01.md>, <https://github.com/nostr-protocol/nips/blob/master/65.md>
 
 [^hashes]: SHA-256 is specified in FIPS 180-4. <https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf>. The topic identifier's blake2b-256 is BLAKE2b configured for a 32-byte digest (not a truncated 64-byte digest), specified in RFC 7693 <https://www.rfc-editor.org/rfc/rfc7693>, and is the hash Cardano already derives on-chain identifiers with.
 
-[^synthesis]: The gated parameter set at the operating shape these designs propose, experiment E20. Eleven pre-registered cells, the first of the programme at *N* = 20,000, composing the measured results of E10, E12, E18 and E19 through an (*N*, *k*)-parameterised prediction ledger whose forms recover each design's published ungated law at *B* = 1. It is the first pass to measure the gate and the admissions budget at the pick counts these designs use rather than at the larger pick count the directional work was calibrated at, and the bucket-count and serving-cap rules above are its. Its gated closed forms are validated against measurement and were independently re-derived and reproduced number for number in the branch's formal review; a derivation document in the formal specification's style is the named hardening step. Method, cells and full results: [`docs/experiments/m4-synthesis.md`](https://github.com/input-output-hk/pubsub/blob/main/pubsub-node/docs/experiments/m4-synthesis.md).
+[^synthesis]: The gated parameter set at the operating shape these designs propose, experiment E20. Eleven pre-registered cells, the first of the programme at *N* = 20,000, composing the measured results of E10, E12, E18 and E19 through an (*N*, *k*)-parameterised prediction ledger whose forms recover each design's published ungated law at *B* = 1. It is the first pass to measure the gate and the admissions budget at the pick counts these designs use rather than at the larger pick count the directional work was calibrated at, and the bucket-count and serving-cap rules above are its. Its gated closed forms are validated against measurement and were independently re-derived and reproduced number for number in the branch's formal review; a derivation document in the formal specification's style is the named hardening step. Method, cells and full results: [`docs/experiments/m4-synthesis.md`](https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/docs/experiments/m4-synthesis.md).
 
 [^retroactive]: Why revocation affects historical recovery. A compromised key can sign new content with an earlier timestamp, so a signature alone does not establish that a message predates revocation. Recipients therefore reject newly received messages from the key while it is revoked, including older messages returned during recovery. Those signatures may still be cryptographically valid, and the protocol does not retract messages already delivered. An owner rotating a key can stage the change as described under [The topic registry](#the-topic-registry); immediate revocation can prevent acceptance of still-cached messages or an alert in flight. Bounding a grant to a stated span of epochs was considered and is not an alternative: evaluated at the recipient's own epoch it adds nothing to the rule, and evaluated against an epoch the message asserts it is forgeable by exactly the key it is meant to bound. What expiry would buy is an authorisation that lapses without the owner acting, the only protection where a compromise is never detected or the owner credential is lost; it is recorded as a possible per-topic extension in the form the topic-end announcement uses, least suited to the emergency-alert scenario, where a lapsed grant is a silent network-wide outage.
 
 [^cddl]: Concise Data Definition Language (CDDL), RFC 8610. <https://www.rfc-editor.org/rfc/rfc8610>. The registry schemas in this proposal are written against it, as CIP-0001 requires of a proposal that defines the structure of on-chain data.
 
-[^eclipse]: Earlier [adaptive eclipse analysis](https://github.com/input-output-hk/pubsub/blob/main/formal_spec/hybrid_dissemination/models/m4/properties/adaptive_eclipse_cost.md) studies the cost of corrupting a victim's realised honest neighbours in ungated M4 at *k* = 9. It does not measure the cost of an attack based only on public eligibility information or establish a cost multiplier for private peer selection in the proposed gated configuration.
+[^eclipse]: Earlier [adaptive eclipse analysis](https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/formal_spec/hybrid_dissemination/models/m4/properties/adaptive_eclipse_cost.md) studies the cost of corrupting a victim's realised honest neighbours in ungated M4 at *k* = 9. It does not measure the cost of an attack based only on public eligibility information or establish a cost multiplier for private peer selection in the proposed gated configuration.
 
-[^churn]: Churn tolerance, experiment E13. Forty configurations in three rounds: twenty-five across the five designs with downtime swept from 0 to 12 % of the honest population, then nine at the then-published operating points at 20 to 30 %, then six at the two configurations this proposal names, M3 at (13, 7) and M4 at RF = 9, the latter at 25 to 35 %. About 121,000 draws; each scored against its design's coverage law evaluated at the shifted adversarial fraction, which together span 0.20 to 0.48. Method, full results and the residual: [`docs/experiments/churn-tolerance.md`](https://github.com/input-output-hk/pubsub/blob/main/pubsub-node/docs/experiments/churn-tolerance.md) and [`docs/experiments/churn-proposed-points.md`](https://github.com/input-output-hk/pubsub/blob/main/pubsub-node/docs/experiments/churn-proposed-points.md).
+[^churn]: Churn tolerance, experiment E13. Forty configurations in three rounds: twenty-five across the five designs with downtime swept from 0 to 12 % of the honest population, then nine at the then-published operating points at 20 to 30 %, then six at the two configurations this proposal names, M3 at (13, 7) and M4 at RF = 9, the latter at 25 to 35 %. About 121,000 draws; each scored against its design's coverage law evaluated at the shifted adversarial fraction, which together span 0.20 to 0.48. Method, full results and the residual: [`docs/experiments/churn-tolerance.md`](https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/docs/experiments/churn-tolerance.md) and [`docs/experiments/churn-proposed-points.md`](https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/docs/experiments/churn-proposed-points.md).
 
-[^m3budget]: M3 gated downtime is calculated from `m3_isolation(20000, 13, 769, S, 7, 769)` at the shifted adversarial count. The [reproduction note](../../pubsub-node/docs/experiments/m3-gated-downtime.md) records the threshold, rounding and assumptions. This is a baseline model prediction without admission refusals or wholesale flooding.
+[^m3budget]: M3 gated downtime is calculated from `m3_isolation(20000, 13, 769, S, 7, 769)` at the shifted adversarial count. The [reproduction note](https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/docs/experiments/m3-gated-downtime.md) records the threshold, rounding and assumptions. This is a baseline model prediction without admission refusals or wholesale flooding.
 
 [^seam]: The M3 reach figure covers eligibility through its relay links only. M3 also uses separate links to introduce its own publications, with their own gates and admission limits. M4 carries publication and relay traffic on the same bidirectional links.
 
-[^degrees]: Links per node. Counted as the distinct (peer, link kind) pairs a node holds an established link with, in either direction and regardless of the counterparty's class, since an adversary still occupies a connection slot; a symmetric link is counted once. The ungated measurements use 200 graphs per operating point (M2: 40); the gated reference comes from E20's 400-graph cell. The propagation-digraph degrees the framework reports elsewhere are a different and smaller quantity, omitting the publication-seeding links from the relay propagation graph. At M3's current (RF = 13, s = 7) configuration these account for twelve of its thirty-eight mean standing links; the historical (12, 8) configuration in the linked study has fourteen. Seeding links carry their owner's publications, but do not relay other publishers' traffic. Method and the one unresolved discrepancy against the earlier figures: [`docs/experiments/standing-degree.md`](https://github.com/input-output-hk/pubsub/blob/main/pubsub-node/docs/experiments/standing-degree.md).
+[^degrees]: Links per node. Counted as the distinct (peer, link kind) pairs a node holds an established link with, in either direction and regardless of the counterparty's class, since an adversary still occupies a connection slot; a symmetric link is counted once. The ungated measurements use 200 graphs per operating point (M2: 40); the gated reference comes from E20's 400-graph cell. The propagation-digraph degrees the framework reports elsewhere are a different and smaller quantity, omitting the publication-seeding links from the relay propagation graph. At M3's current (RF = 13, s = 7) configuration these account for twelve of its thirty-eight mean standing links; the historical (12, 8) configuration in the linked study has fourteen. Seeding links carry their owner's publications, but do not relay other publishers' traffic. Method and the one unresolved discrepancy against the earlier figures: [`docs/experiments/standing-degree.md`](https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/docs/experiments/standing-degree.md).
 
-[^reproduction]: Reproducing the measurements. Each result is identified by a tool commit, a sweep configuration, and a master seed; those three reproduce the output files byte-for-byte, independently of how many runs execute in parallel. All three are recorded per configuration in [`cells.json`](https://github.com/input-output-hk/pubsub/blob/main/pubsub-node/docs/experiments/cells.json), which is also the source the figures in this section are generated from; the configurations themselves are under [`configs/experiments/`](https://github.com/input-output-hk/pubsub/tree/main/pubsub-node/configs/experiments) and the per-design comparisons, including the statistical conventions, under [`docs/experiments/`](https://github.com/input-output-hk/pubsub/tree/main/pubsub-node/docs/experiments).
+[^reproduction]: Reproducing the measurements. Each result is identified by a tool commit, a sweep configuration, and a master seed; those three reproduce the output files byte-for-byte, independently of how many runs execute in parallel. All three are recorded per configuration in [`cells.json`](https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/docs/experiments/cells.json), which is also the source the figures in this section are generated from; the configurations themselves are under [`configs/experiments/`](https://github.com/input-output-hk/pubsub/tree/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/configs/experiments) and the per-design comparisons, including the statistical conventions, under [`docs/experiments/`](https://github.com/input-output-hk/pubsub/tree/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/docs/experiments).
 
 [^sponumbers]: Stake-pool counts read from Blockfrost over epochs 210 to 646: at no epoch were more than 2,696 pools registered at once, and the pools holding 99 % of stake never numbered more than 899.
 
-[^musweep]: The adversarial fraction as a swept axis. Twenty-nine cells across five designs, μ from 0.20 to 0.40, two network sizes, 116,000 draws; the law falls inside the measurement's interval in 24 of them, mean standardised deviation +0.36, pooled ratio 1.017 ± 0.012. What it licenses is narrow: inverting a design's law at a fraction other than 0.2 in order to size it, which every re-provisioning argument does. Method and full results: [`docs/experiments/mu-sweep.md`](https://github.com/input-output-hk/pubsub/blob/main/pubsub-node/docs/experiments/mu-sweep.md).
+[^musweep]: The adversarial fraction as a swept axis. Twenty-nine cells across five designs, μ from 0.20 to 0.40, two network sizes, 116,000 draws; the law falls inside the measurement's interval in 24 of them, mean standardised deviation +0.36, pooled ratio 1.017 ± 0.012. What it licenses is narrow: inverting a design's law at a fraction other than 0.2 in order to size it, which every re-provisioning argument does. Method and full results: [`docs/experiments/mu-sweep.md`](https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/docs/experiments/mu-sweep.md).
 
 [^wilson]: The Wilson score interval, used throughout for a proportion estimated from a finite number of draws. It is preferred to the normal approximation here because the failure rates measured are small and the approximation's coverage degrades badly as a proportion approaches zero. Intervals are quoted at 95 % and computed at each sample's own size.
 
-[^floor]: The headroom value of two comes from directional experiments. [E18](../../pubsub-node/docs/experiments/gated-symmetric.md) examined symmetric links at a pick count of 16. [Later analysis](../../pubsub-node/docs/experiments/m4-synthesis.md#2-the-gates-cost-at-the-cips-pick-count) at pick counts of 9–10 shows that neither two nor three can be carried over as a general coverage guarantee. Headroom describes available peer choice; meeting the failure target requires evaluating the full parameter profile.
+[^floor]: The headroom value of two comes from directional experiments. [E18](https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/docs/experiments/gated-symmetric.md) examined symmetric links at a pick count of 16. [Later analysis](https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/docs/experiments/m4-synthesis.md#2-the-gates-cost-at-the-cips-pick-count) at pick counts of 9–10 shows that neither two nor three can be carried over as a general coverage guarantee. Headroom describes available peer choice; meeting the failure target requires evaluating the full parameter profile.
 
-[^gate]: The admission parameters, directional case. Both experiments run model M2 at N = 4,000; M4's symmetric handshake is covered separately.[^symgate] Two experiments over the calibrated bulk point: the coverage cost of the verifiable gate across a ladder of bucket counts, and its value against a slot-flooding attacker over a grid of bucket count, serving cap and attacker size; 10,350 runs in the flooding grid alone. Method, full grids and the sizing rules: [`e10-selection-fidelity.md`](https://github.com/input-output-hk/pubsub/blob/main/pubsub-node/docs/experiments/e10-selection-fidelity.md) and [`e12-flooding-mitigation.md`](https://github.com/input-output-hk/pubsub/blob/main/pubsub-node/docs/experiments/e12-flooding-mitigation.md).
+[^gate]: The admission parameters, directional case. Both experiments run model M2 at N = 4,000; M4's symmetric handshake is covered separately.[^symgate] Two experiments over the calibrated bulk point: the coverage cost of the verifiable gate across a ladder of bucket counts, and its value against a slot-flooding attacker over a grid of bucket count, serving cap and attacker size; 10,350 runs in the flooding grid alone. Method, full grids and the sizing rules: [`e10-selection-fidelity.md`](https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/docs/experiments/e10-selection-fidelity.md) and [`e12-flooding-mitigation.md`](https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/docs/experiments/e12-flooding-mitigation.md).
 
 [^accountable-liveness]: Andrew Lewis-Pye, Joachim Neu, Tim Roughgarden and Luca Zanolini. *Accountable Liveness.* IACR ePrint Archive, Report 2025/693. <https://eprint.iacr.org/2025/693>. Establishes accountability for liveness violations as a distinct problem from accountability for safety violations, and proves it unattainable both in networks that are more often asynchronous than synchronous and under an adversarial majority, neither restriction applying to safety accountability. Also formalises the guarantees underlying Ethereum's inactivity-leak mechanism.
 
-[^finiten]: Where the laws lose accuracy. Sixteen cells at μ = 0.2, 60,000 draws each, isolating what the corpus-wide 2 % optimism actually is. M3 measures 1.059, 1.064 and 1.056 against its law at N = 1,000, 2,000 and 4,000 with the pick count held at RF = 6, so the deviation does not follow the population; sorted by pick count it falls to about 2 % at RF = 12–13. M2 measures 0.961, 0.986 and 0.991 across the same populations at RF = 11, so its deviation does follow the population. Three intermediate readings were overturned, two by control cells and one by a confound in the sweep's own design, and the document keeps them. Method and full results: [`docs/experiments/finite-n.md`](https://github.com/input-output-hk/pubsub/blob/main/pubsub-node/docs/experiments/finite-n.md).
+[^finiten]: Where the laws lose accuracy. Sixteen cells at μ = 0.2, 60,000 draws each, isolating what the corpus-wide 2 % optimism actually is. M3 measures 1.059, 1.064 and 1.056 against its law at N = 1,000, 2,000 and 4,000 with the pick count held at RF = 6, so the deviation does not follow the population; sorted by pick count it falls to about 2 % at RF = 12–13. M2 measures 0.961, 0.986 and 0.991 across the same populations at RF = 11, so its deviation does follow the population. Three intermediate readings were overturned, two by control cells and one by a confound in the sweep's own design, and the document keeps them. Method and full results: [`docs/experiments/finite-n.md`](https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/docs/experiments/finite-n.md).
 
 ## Appendices
 
@@ -1399,11 +1351,11 @@ At *B* = 1 and *k* ≤ *N*<sub>T</sub> − 1, every peer is eligible, so *h* = *
 
 $$I = \binom{S}{k}\Big/\binom{N_\text{T}-1}{k}\,\left(1 - \frac{k}{N_\text{T}-1}\right)^{H-1} \approx \mu^{k}\,e^{-k(1-\mu)},$$
 
-the ungated form the Rationale quotes. The law counts isolated nodes only; a stranded component of two or more nodes is a second-order term, measured at about a tenth of the first in the deep tail ([`full_coverage.md`](https://github.com/input-output-hk/pubsub/blob/main/formal_spec/hybrid_dissemination/models/m4/properties/full_coverage.md)), so the law is mildly optimistic there. The [parameter surface](https://pubsub.cardano-scaling.org/experiments/parameters/) evaluates it, in the arithmetic of [`gated_symmetric_predictions.py`](https://github.com/input-output-hk/pubsub/blob/main/pubsub-node/docs/experiments/gated_symmetric_predictions.py), and [Agreement between analysis and simulation](#how-the-evidence-was-obtained) checks it against the reference implementation.
+the ungated form the Rationale quotes. The law counts isolated nodes only; a stranded component of two or more nodes is a second-order term, measured at about a tenth of the first in the deep tail ([`full_coverage.md`](https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/formal_spec/hybrid_dissemination/models/m4/properties/full_coverage.md)), so the law is mildly optimistic there. The [parameter surface](https://pubsub.cardano-scaling.org/experiments/parameters/) evaluates it, in the arithmetic of [`gated_symmetric_predictions.py`](https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/docs/experiments/gated_symmetric_predictions.py), and [Agreement between analysis and simulation](#how-the-evidence-was-obtained) checks it against the reference implementation.
 
 #### Including admission refusals
 
-The E20 prediction ledger adds an empirical cap correction to the expected isolated-node count *E*<sub>0</sub> = *HI*. The following defines the same calculation as `cell` and `cap_composition` in the [E20 ledger](../../pubsub-node/docs/experiments/m4_synthesis_predictions.py), for the studied wholesale-flood model, with *S* adversarial identities and all honest nodes online. This is an estimate for evaluating profiles, not a replacement full-coverage theorem.[^synthesis]
+The E20 prediction ledger adds an empirical cap correction to the expected isolated-node count *E*<sub>0</sub> = *HI*. The following defines the same calculation as `cell` and `cap_composition` in the [E20 ledger](https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/docs/experiments/m4_synthesis_predictions.py), for the studied wholesale-flood model, with *S* adversarial identities and all honest nodes online. This is an estimate for evaluating profiles, not a replacement full-coverage theorem.[^synthesis]
 
 Use the pool distributions *h*, *a* and member-pick probability *m* above. For a realised pool, put *u* = *h* + *a*, *j* = min(*k*, *u*) and *v* = *j/u* (zero when *u* = 0). The node picks *X* adversarial peers, where *X* has the hypergeometric distribution for *j* draws without replacement from *u* peers containing *a* adversaries. Fresh adversarial requests number *F*<sub>A</sub> = *a* − *X*. Fresh honest requests have distribution *F*<sub>H</sub> ∼ Bin(*h* − (*j* − *X*), *m*).
 
@@ -1440,7 +1392,7 @@ smallest population where all three ceilings permit that power of two, evaluated
 Integer rounding can produce small increases in the estimate as the population grows, so
 checking only each row's floor is insufficient.
 
-The [bucket-table checker](../../pubsub-node/docs/experiments/check_cip_bucket_table.py)
+The [bucket-table checker](https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/pubsub-node/docs/experiments/check_cip_bucket_table.py)
 evaluates every integer population from 2 through 20,000 against the baseline estimate and
 the two arithmetic ceilings. All pass under the stated assumptions. This covers every
 closed row and part of the open last row; it makes no claim for all larger populations.

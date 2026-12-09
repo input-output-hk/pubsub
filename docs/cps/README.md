@@ -1,8 +1,8 @@
 ---
-CPS: "?"
+CPS: 38
 Title: Trustworthy Off-chain Message Dissemination
-Status: Open
 Category: Network
+Status: Open
 Authors:
     - Will Wolff <william.wolff@iohk.io>
     - Ezequiel Postan <ezequiel.postan@iohk.io>
@@ -11,9 +11,9 @@ Authors:
     - Dana Alibrandi <dalibrandi@gmail.com>
     - Mauro Jaskelioff <mauro.jaskelioff@iohk.io>
 Proposed Solutions:
-    - CIP-? | Decentralised Pub/Sub Message Dissemination: ../cip/README.md
+    - CIP-0201 (Pub/Sub Messaging): https://github.com/cardano-foundation/CIPs/pull/1271
 Discussions:
-    - Original PR: https://github.com/cardano-foundation/CIPs/pull/?
+    - Original PR: https://github.com/cardano-foundation/CIPs/pull/1270
 Created: 2026-08-20
 License: CC-BY-4.0
 ---
@@ -33,6 +33,8 @@ This statement asks for verifiable message origin and integrity, quantified resi
 ### The gap
 
 Cardano's ledger records agreed state. Operational communication around that state has different requirements: it must reach the relevant people and services in time for them to act, without placing every notification in a transaction.
+
+On-chain events, such as retirement certificates or governance actions, can be observed by watching the chain and are not the subject here. The subject is the off-chain message tied to a Cardano identity: an incident alert before or without any on-chain action, or a notice, rationale or reminder ahead of one. Incident alerts may be needed exactly when the chain is halted or degraded, so watching the chain cannot replace them.
 
 The required properties are:
 
@@ -60,15 +62,15 @@ An emergency channel may be needed precisely when Cardano is disrupted. If it de
 
 A solution should state what continues to work from already available state, what requires fresh chain data, and what happens when participants disagree. Alternative providers may reduce some dependencies, but their trust and availability assumptions also need to be stated.
 
-## Use cases
+## Use Cases
 
-The following scenarios are drawn from the project's [use-case survey](https://github.com/input-output-hk/pubsub/blob/main/docs/actor-use-case-analysis.md). Population estimates are planning assumptions to validate with operators.
+The following scenarios are drawn from the project's [use-case survey](https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/docs/actor-use-case-analysis.md). Population estimates are planning assumptions to validate with operators.
 
 | User and task | Why delivery matters | Direct recipients and remaining delivery path |
 | --- | --- | --- |
 | A protocol team warns stake pool operators of an incident | Operators must receive an authentic alert in time to respond | Potentially thousands of always-on operator nodes |
-| A stake pool announces retirement or an operational change to delegators | Delegators need time to assess or change their delegation | Wallet backends may relay the notice to their users |
-| A governance body or dRep announces a proposal, voting deadline or voting intention | Participants need the information while action is still possible | Governance services and wallet backends may deliver onward to voters |
+| A stake pool gives delegators advance notice of retirement or an operational change | Delegators need time to assess or change their delegation | Wallet backends may relay the notice to their users |
+| A governance body or dRep explains a proposal, its rationale or a voting deadline | Participants need the information while action is still possible | Governance services and wallet backends may deliver onward to voters |
 | A dApp notifies users about positions or protocol changes | Users need to recognise relevant alerts and act within the application's deadline | Wallet or dApp backends may route notifications to individual users |
 
 These scenarios have different delivery requirements. Routine announcements may tolerate best-effort delivery; incident and deadline-driven messages need explicit targets. The population directly exchanging messages can also differ substantially: a topic reaching thousands of operators may use many more peers than one reaching end users through a small number of infrastructure providers.
@@ -104,6 +106,7 @@ Goals are ranked in the order below. Proposed solutions should state the scope a
 - **Topic populations:** how many direct participants will each scenario involve, and how do those populations overlap?
 - **Small topics:** can the same design serve tens and thousands of participants, or are different mechanisms needed? What evidence supports each range?
 - **Participation costs and incentives:** what should joining and continued participation cost, and what behaviour can be verified if incentives depend on it?
+- **Per-action costs and reputation:** can proof of work or local reputation complement a membership cost against spam or Sybils?
 - **Dependency failures:** what must continue working during a chain halt or fork, which components can use alternative providers, and what trust or delivery guarantees change?
 
 ## References
@@ -113,29 +116,28 @@ Goals are ranked in the order below. Proposed solutions should state the scope a
 - Vyzovitis, Napora, McCormick, Dias and Psaras. *GossipSub: Attack-Resilient Message Propagation in the Filecoin and ETH2.0 Networks.* arXiv:2007.02754. <https://arxiv.org/abs/2007.02754>
 - *gossipsub v1.1 — Security extensions to improve on attack resilience and bootstrapping.* <https://github.com/libp2p/specs/blob/master/pubsub/gossipsub/gossipsub-v1.1.md>
 - libp2p. <https://libp2p.io> — including its Kademlia DHT, one available discovery mechanism: <https://github.com/libp2p/specs/tree/master/kad-dht>
+- Nostr NIP-01 (basic protocol) and NIP-65 (relay list metadata). <https://github.com/nostr-protocol/nips/blob/master/01.md>, <https://github.com/nostr-protocol/nips/blob/master/65.md> — signed events served by relays that authors and readers choose.
 - Antonov and Voulgaris. *SecureCyclon: Dependable Peer Sampling.* 43rd IEEE International Conference on Distributed Computing Systems, ICDCS 2023, pp. 1–12. <https://doi.org/10.1109/ICDCS57875.2023.00041>
-- The peer-sampling survey this statement draws on, and the analysis of SecureCyclon under a silent adversary: <https://github.com/input-output-hk/pubsub/blob/main/formal_spec/related_work/related_peersampling.md> and <https://github.com/input-output-hk/pubsub/blob/main/formal_spec/peer_sampling/secure_cyclon/REPORT.md>
+- The peer-sampling survey this statement draws on, and the analysis of SecureCyclon under a silent adversary: <https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/formal_spec/related_work/related_peersampling.md> and <https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/formal_spec/peer_sampling/secure_cyclon/REPORT.md>
 
 ### Related documents
 
-- A proposed solution to this statement: [CIP](../cip/README.md), in this repository.
+- A proposed solution to this statement: [CIP-0201](https://github.com/cardano-foundation/CIPs/tree/master/CIP-0201).
 - CIP-0137, *Decentralized Message Queue*. <https://github.com/cardano-foundation/CIPs/tree/master/CIP-0137> — an existing Network-category proposal for
   topic-based message diffusion on Cardano. It addresses part of this problem for stake pool
   operators, authenticating participants by their operational certificates so that Sybil
   resistance follows from active stake. It states no delivery guarantee and no resistance to
   targeted censorship, which is what this statement asks a solution to supply.
-- The broader survey the four scenarios were drawn from: <https://github.com/input-output-hk/pubsub/blob/main/docs/actor-use-case-analysis.md>
+- The broader survey the four scenarios were drawn from: <https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/docs/actor-use-case-analysis.md>
 - *PubSub Technical Report 1: Three-Layer Stack Findings and a Path Forward* — the evaluation
   that led to this statement:
-  <https://github.com/input-output-hk/pubsub/blob/main/docs/technical-report-1.md>
-
-### Method notes
+  <https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/docs/technical-report-1.md>
 
 [^gossipsub]: Dimitris Vyzovitis, Yusef Napora, Dirk McCormick, David Dias and Yiannis Psaras. *GossipSub: Attack-Resilient Message Propagation in the Filecoin and ETH2.0 Networks.* arXiv:2007.02754. <https://arxiv.org/abs/2007.02754>. The peer scoring and mesh hardening referred to here are specified in gossipsub v1.1, *Security extensions to improve on attack resilience and bootstrapping*: <https://github.com/libp2p/specs/blob/master/pubsub/gossipsub/gossipsub-v1.1.md>.
 
 [^securecyclon]: Antonov and Voulgaris. *SecureCyclon: Dependable Peer Sampling.* 43rd IEEE International Conference on Distributed Computing Systems, ICDCS 2023, pp. 1–12. <https://doi.org/10.1109/ICDCS57875.2023.00041> The hardened descendant of CYCLON, and the peer-reviewed state of the art in Byzantine-resilient partial-view peer sampling.
 
-[^cyclonreport]: Silent attacks on SecureCyclon. The adversary is rate-honest and sends only well-formed, single-chain descriptors; it varies only which peer it contacts, which descriptors it forwards, and what it withholds. Four attack shapes were measured, of which three are targeted at a chosen victim. Method and results: <https://github.com/input-output-hk/pubsub/blob/main/formal_spec/peer_sampling/secure_cyclon/REPORT.md>. This is the project's own analysis and has not been separately peer-reviewed.
+[^cyclonreport]: Silent attacks on SecureCyclon. The adversary is rate-honest and sends only well-formed, single-chain descriptors; it varies only which peer it contacts, which descriptors it forwards, and what it withholds. Four attack shapes were measured, of which three are targeted at a chosen victim. Method and results: <https://github.com/input-output-hk/pubsub/blob/5d6391813904159a04908dbdd20b03d1a56f85d1/formal_spec/peer_sampling/secure_cyclon/REPORT.md>. This is the project's own analysis and has not been separately peer-reviewed.
 
 [^libp2p]: libp2p, the modular networking stack GossipSub is most widely deployed on. <https://libp2p.io>. Its Kademlia DHT uses self-generated peer identities; applications can provide other discovery or admission arrangements: <https://github.com/libp2p/specs/tree/master/kad-dht>.
 

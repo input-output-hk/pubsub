@@ -16,8 +16,8 @@ The next step is the protocol completion and validation work that its acceptance
 |------|---------------|
 | [`web/`](web/) | Public [GitHub Pages site](https://pubsub.cardano-scaling.org/): project overview, research tools, timeline and presentations |
 | [`docs/`](docs/) | Design documents: technical reviews, gap analyses, design synthesis, extension proposals |
-| [`docs/cip/`](docs/cip/) | CIP: protocol specification, evidence, design comparison and activation requirements |
-| [`docs/cps/`](docs/cps/) | Companion problem statement: communication needs, stakeholders and required outcomes |
+| [`docs/cip/`](docs/cip/) | Copy of [CIP-0201](https://github.com/cardano-foundation/CIPs/tree/master/CIP-0201) as merged: protocol specification, evidence, design comparison and activation requirements |
+| [`docs/cps/`](docs/cps/) | Copy of [CPS-0038](https://github.com/cardano-foundation/CIPs/tree/master/CPS-0038) as merged: communication needs, stakeholders and required outcomes |
 | [`formal_spec/`](formal_spec/) | Formal models (Quint, PRISM): peer sampling, hybrid dissemination (the [M models](formal_spec/hybrid_dissemination/models/README.md)), topic registry |
 | [`pubsub-node/`](pubsub-node/) | Rust prototype of the PubSub node — see its [README](pubsub-node/README.md) for the spec-driven workflow |
 | [`logbook.md`](logbook.md) | Running log of technical decisions and progress, most recent first |
