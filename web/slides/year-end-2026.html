@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cardano PubSub — From Research to CIP · November 2026</title>
 <meta name="description" content="End-of-year presentation on Cardano PubSub: from the research we were given to an evidence-backed design, a reference implementation and CIP-0201.">
-<!-- Draft deck: the .draft.html suffix keeps it out of the site deploy; drop the
-     suffix (and this noindex) to publish. -->
-<meta name="robots" content="noindex">
 <link rel="canonical" href="https://pubsub.cardano-scaling.org/slides/year-end-2026.html">
 <link rel="icon" href="../assets/favicon.ico">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
@@ -828,7 +825,7 @@
         </svg>
       </div>
     </div>
-    <div class="outcome-footer">CIP-0201 + CPS-0038 · in review</div>
+    <div class="outcome-footer">CIP-0201 Proposed + CPS-0038 Open · merged 8 Dec</div>
   </section>
 
   <!-- 5 · What we were given -->
@@ -1346,13 +1343,13 @@
     </div>
   </section>
 
-  <!-- 15 · Where review stands -->
+  <!-- 15 · Where the CIP stands -->
   <section class="slide viz-slide">
     <div class="slide-kicker">6 · What's open</div>
-    <h2>Where review stands</h2>
+    <h2>Where the CIP stands</h2>
     <div class="viz-visual viz-wide review-steps">
-      <svg viewBox="0 0 520 125" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace" role="img" aria-label="Review status: submitted and numbered CPS-0038 and CIP-0201 in the Network category; now answering reviews and leaving time for more feedback to accumulate; by the end of the year, a merge as Proposed.">
-        <line x1="80" y1="46" x2="260" y2="46" stroke="var(--good)" stroke-width="2"/><line x1="260" y1="46" x2="440" y2="46" stroke="var(--card-stroke-soft)" stroke-width="2" stroke-dasharray="4 4"/><circle cx="80" cy="46" r="8" fill="var(--good)" stroke="var(--good)" stroke-width="2"/><text x="80" y="20" text-anchor="middle" font-size="11" font-weight="600" fill="var(--good)">DONE</text><text x="80" y="82" text-anchor="middle" font-size="14" font-weight="600" fill="var(--text)" font-family="Barlow, system-ui, sans-serif">Submitted and numbered</text><text x="80" y="101" text-anchor="middle" font-size="12" fill="var(--text-mute)" font-family="Barlow, system-ui, sans-serif">CPS-0038 and CIP-0201,</text><text x="80" y="116" text-anchor="middle" font-size="12" fill="var(--text-mute)" font-family="Barlow, system-ui, sans-serif">Network category</text><circle cx="260" cy="46" r="11" fill="var(--info-soft)" stroke="var(--info)" stroke-width="2"/><text x="260" y="20" text-anchor="middle" font-size="11" font-weight="600" fill="var(--info)">NOW</text><text x="260" y="82" text-anchor="middle" font-size="14" font-weight="600" fill="var(--text)" font-family="Barlow, system-ui, sans-serif">Reviews answered</text><text x="260" y="101" text-anchor="middle" font-size="12" fill="var(--text-mute)" font-family="Barlow, system-ui, sans-serif">Leaving time for more</text><text x="260" y="116" text-anchor="middle" font-size="12" fill="var(--text-mute)" font-family="Barlow, system-ui, sans-serif">feedback to accumulate</text><circle cx="440" cy="46" r="8" fill="var(--card-fill)" stroke="var(--card-stroke-soft)" stroke-width="2"/><text x="440" y="20" text-anchor="middle" font-size="11" font-weight="600" fill="var(--text-faint)">BY YEAR END</text><text x="440" y="82" text-anchor="middle" font-size="14" font-weight="600" fill="var(--text)" font-family="Barlow, system-ui, sans-serif">Merge as Proposed</text><text x="440" y="101" text-anchor="middle" font-size="12" fill="var(--text-mute)" font-family="Barlow, system-ui, sans-serif">The next status</text><text x="440" y="116" text-anchor="middle" font-size="12" fill="var(--text-mute)" font-family="Barlow, system-ui, sans-serif">in the CIP process</text>
+      <svg viewBox="0 0 520 125" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace" role="img" aria-label="Review status: submitted and numbered CPS-0038 and CIP-0201 in the Network category; reviews answered in two rounds of revisions; merged on 8 December 2026, CIP-0201 as Proposed and CPS-0038 as Open.">
+        <line x1="80" y1="46" x2="260" y2="46" stroke="var(--good)" stroke-width="2"/><line x1="260" y1="46" x2="440" y2="46" stroke="var(--good)" stroke-width="2"/><circle cx="80" cy="46" r="8" fill="var(--good)" stroke="var(--good)" stroke-width="2"/><text x="80" y="20" text-anchor="middle" font-size="11" font-weight="600" fill="var(--good)">DONE</text><text x="80" y="82" text-anchor="middle" font-size="14" font-weight="600" fill="var(--text)" font-family="Barlow, system-ui, sans-serif">Submitted and numbered</text><text x="80" y="101" text-anchor="middle" font-size="12" fill="var(--text-mute)" font-family="Barlow, system-ui, sans-serif">CPS-0038 and CIP-0201,</text><text x="80" y="116" text-anchor="middle" font-size="12" fill="var(--text-mute)" font-family="Barlow, system-ui, sans-serif">Network category</text><circle cx="260" cy="46" r="8" fill="var(--good)" stroke="var(--good)" stroke-width="2"/><text x="260" y="20" text-anchor="middle" font-size="11" font-weight="600" fill="var(--good)">DONE</text><text x="260" y="82" text-anchor="middle" font-size="14" font-weight="600" fill="var(--text)" font-family="Barlow, system-ui, sans-serif">Reviews answered</text><text x="260" y="101" text-anchor="middle" font-size="12" fill="var(--text-mute)" font-family="Barlow, system-ui, sans-serif">Two rounds</text><text x="260" y="116" text-anchor="middle" font-size="12" fill="var(--text-mute)" font-family="Barlow, system-ui, sans-serif">of revisions</text><circle cx="440" cy="46" r="11" fill="var(--good)" stroke="var(--good)" stroke-width="2"/><text x="440" y="20" text-anchor="middle" font-size="11" font-weight="600" fill="var(--good)">8 DECEMBER</text><text x="440" y="82" text-anchor="middle" font-size="14" font-weight="600" fill="var(--text)" font-family="Barlow, system-ui, sans-serif">Merged</text><text x="440" y="101" text-anchor="middle" font-size="12" fill="var(--text-mute)" font-family="Barlow, system-ui, sans-serif">CIP-0201 Proposed,</text><text x="440" y="116" text-anchor="middle" font-size="12" fill="var(--text-mute)" font-family="Barlow, system-ui, sans-serif">CPS-0038 Open</text>
       </svg>
     </div>
   </section>
@@ -1387,12 +1384,12 @@
       <li><span><strong>An on-chain registry</strong> with deposits replaces peer sampling</span></li>
       <li><span><strong>Five designs</strong>, formalised and simulated with our reference implementation</span></li>
       <li><span><strong>M4:</strong> a verifiable gate and symmetric links</span></li>
-      <li><span><strong>CPS-0038 and CIP-0201</strong>, in review</span></li>
+      <li><span><strong>CPS-0038 and CIP-0201</strong>, merged</span></li>
     </ol>
     <div class="close-links">
       <a href="https://pubsub.cardano-scaling.org/" target="_blank" rel="noopener">pubsub.cardano-scaling.org</a>
-      <a href="https://github.com/cardano-foundation/CIPs/pull/1271" target="_blank" rel="noopener">CIP-0201</a>
-      <a href="https://github.com/cardano-foundation/CIPs/pull/1270" target="_blank" rel="noopener">CPS-0038</a>
+      <a href="https://github.com/cardano-foundation/CIPs/tree/master/CIP-0201" target="_blank" rel="noopener">CIP-0201</a>
+      <a href="https://github.com/cardano-foundation/CIPs/tree/master/CPS-0038" target="_blank" rel="noopener">CPS-0038</a>
       <a href="https://pubsub.cardano-scaling.org/experiments/" target="_blank" rel="noopener">Experiment tools</a>
     </div>
   </section>

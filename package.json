@@ -6,6 +6,6 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "web": "node scripts/serve-web.mjs /",
-    "slides": "node scripts/serve-web.mjs /slides/year-end-2026.draft.html"
+    "slides": "node scripts/serve-web.mjs /slides/year-end-2026.html"
   }
 }

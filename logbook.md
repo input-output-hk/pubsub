@@ -4,6 +4,14 @@ Technical decisions and progress. Most recent first.
 
 ---
 
+## 2026-12-08 — CIP-0201 and CPS-0038 merged
+
+Both documents are merged into the Cardano CIPs repository: [CIP-0201](https://github.com/cardano-foundation/CIPs/tree/master/CIP-0201) with status *Proposed* and [CPS-0038](https://github.com/cardano-foundation/CIPs/tree/master/CPS-0038) with status *Open*. The editors confirmed and numbered them on 29 September. The review from that meeting asked for four things: independence from the rescue and DMQ work, how publishers compare with PGP-style signing, which parts belong in the node and which in third-party tooling, and a comparison with Nostr. Two rounds of revisions answered those points and the reviewers' comments on value over existing channels, who may publish, relay incentives and denial of service. Both proposals went to *Last Check* at the 8 December CIP meeting, the last of the year, and were merged the same day ([#1271](https://github.com/cardano-foundation/CIPs/pull/1271), [#1270](https://github.com/cardano-foundation/CIPs/pull/1270)). The copies in [`docs/cip/`](docs/cip/) and [`docs/cps/`](docs/cps/) now match the merged text.
+
+**Next.** The CIP's [Acceptance Criteria](https://github.com/cardano-foundation/CIPs/blob/master/CIP-0201/README.md#acceptance-criteria) set the path to *Active*: complete the interoperability, catch-up, recovery and on-chain rules, define publication-rate and payload-size limits and the behaviour during a chain halt or fork, state the relationship to CIP-0137, publish and validate a deployment profile, then release two interoperating implementations and reach an adoption threshold agreed with node operators. Further changes to the CIP go through new pull requests to the CIPs repository.
+
+---
+
 ## 2026-09-16 — CPS and CIP submitted to the CIP repository
 
 The proposal is now in front of the CIP editors: [CPS #1270](https://github.com/cardano-foundation/CIPs/pull/1270) states the problem and [CIP #1271](https://github.com/cardano-foundation/CIPs/pull/1271) proposes the protocol as its solution. Both are labelled `State: Triage` under `Category: Network`, with the CIP-0137 and related network reviewers tagged and confirmation scheduled for the next CIP meeting. The documents reached `main` first ([PR #164](https://github.com/input-output-hk/pubsub/pull/164)), after a restructure around the single selected design ([PR #195](https://github.com/input-output-hk/pubsub/pull/195)) and a correctness pass against their own evidence ([PR #197](https://github.com/input-output-hk/pubsub/pull/197)). The design epic ([#91](https://github.com/input-output-hk/pubsub/issues/91)) is closed.
